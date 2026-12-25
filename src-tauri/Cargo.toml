@@ -1,0 +1,42 @@
+[package]
+name = "mado"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Live wallpapers for Mac, Windows and Linux"
+
+[lib]
+name = "mado_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "protocol-asset", "macos-private-api", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+starship-battery = "0.10"
+ureq = { version = "3", features = ["json"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+objc2-av-foundation = { version = "0.3", features = ["objc2-core-media"] }
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-core-media = "0.3"
+objc2-quartz-core = "0.3"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+# Never set panic = "abort" here. When the window cancels a video, macOS raises an error that must be caught,
+# and "abort" closes the whole app instead.
+opt-level = "s"

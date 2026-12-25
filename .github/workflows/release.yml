@@ -1,0 +1,27 @@
+# Push a tag such as v0.1.0 to build Mado and put the download in a draft release.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: rustup update stable && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - run: npm run package -- --target universal-apple-darwin --bundles app,dmg
+      - run: cargo test
+        working-directory: src-tauri
+      - name: Put the download in a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg Mado.dmg
+          gh release create "$TAG" Mado.dmg --draft --verify-tag --title "Mado $TAG" --notes "For macOS 13 or later, on Apple and Intel Macs. The README explains how to open it the first time."

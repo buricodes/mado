@@ -1,0 +1,68 @@
+[
+ {
+  "id": "starlit-lake",
+  "name": "Starlit Lake",
+  "kind": "picture",
+  "origin": "starter",
+  "file": "starlit-lake.jpg",
+  "still": "starlit-lake.jpg",
+  "credit": "Andrew Coelho, CC0",
+  "movement": "stars",
+  "thumb": "starlit-lake-thumb.jpg"
+ },
+ {
+  "id": "turquoise",
+  "name": "Turquoise",
+  "kind": "picture",
+  "origin": "starter",
+  "file": "turquoise.jpg",
+  "still": "turquoise.jpg",
+  "credit": "Matheus Bandoch, CC0",
+  "movement": "drift",
+  "thumb": "turquoise-thumb.jpg"
+ },
+ {
+  "id": "snowfall-in-the-pines",
+  "name": "Snowfall in the Pines",
+  "kind": "picture",
+  "origin": "starter",
+  "file": "snowfall-in-the-pines.jpg",
+  "still": "snowfall-in-the-pines.jpg",
+  "credit": "Samuel Pagel, CC0",
+  "movement": "snow",
+  "thumb": "snowfall-in-the-pines-thumb.jpg"
+ },
+ {
+  "id": "evening-surf",
+  "name": "Evening Surf",
+  "kind": "picture",
+  "origin": "starter",
+  "file": "evening-surf.jpg",
+  "still": "evening-surf.jpg",
+  "credit": "Asaf R, CC0",
+  "movement": "drift",
+  "thumb": "evening-surf-thumb.jpg"
+ },
+ {
+  "id": "tokyo-at-dusk",
+  "name": "Tokyo at Dusk",
+  "kind": "picture",
+  "origin": "starter",
+  "file": "tokyo-at-dusk.jpg",
+  "still": "tokyo-at-dusk.jpg",
+  "credit": "Kazuend, CC0",
+  "movement": "rain",
+  "thumb": "tokyo-at-dusk-thumb.jpg"
+ },
+ {
+  "id": "foggy-green",
+  "name": "Foggy Green",
+  "kind": "picture",
+  "origin": "starter",
+  "file": "foggy-green.jpg",
+  "still": "foggy-green.jpg",
+  "credit": "Guy Bowden, CC0",
+  "movement": "mist",
+  "thumb": "foggy-green-thumb.jpg"
+ }
+]
