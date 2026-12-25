@@ -11,6 +11,14 @@ Free, open source live wallpapers. Use your own videos and pictures, or find fre
 
 You need macOS 13 or later. It works on Apple and Intel Macs.
 
+Open Terminal, paste this and press Return. Run it again whenever you want the newest version.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/buricodes/mado/main/install.sh | sh
+```
+
+Or do it by hand:
+
 1. Download [Mado.dmg](https://github.com/buricodes/mado/releases/latest/download/Mado.dmg).
 2. Open it and drag Mado into Applications.
 3. Open Mado. The first time, macOS says it can't check the app, because Mado isn't signed with a paid Apple developer account. Click **Done**.
