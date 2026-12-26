@@ -1,0 +1,251 @@
+.set-up {
+  z-index: 20;
+}
+.set-up > img {
+  filter: blur(40px) brightness(0.4);
+  transform: scale(1.15);
+}
+.ask-once,
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: rise 0.5s var(--out);
+}
+.set-up h2 {
+  margin: 0;
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  font-size: clamp(48px, 5.8vw, 84px);
+}
+.set-up p {
+  margin-top: 12px;
+  font-size: 17px;
+}
+.lesson {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: min(416px, 46vh);
+  margin: 28px 0 24px;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent 4%, #000 32%, #000 68%, transparent 96%);
+  mask: linear-gradient(90deg, transparent 4%, #000 32%, #000 68%, transparent 96%);
+}
+.lesson > i {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  height: 58%;
+  aspect-ratio: 1.6;
+  border-radius: 20px;
+  opacity: 0.5;
+  background: linear-gradient(160deg, #9cc3e6, #5d8fb8);
+}
+.lesson .one {
+  translate: -260% 0;
+}
+.lesson .two {
+  translate: -152% 0;
+  background: linear-gradient(160deg, #b9d3b0, #6d9468);
+}
+.lesson .three {
+  translate: 52% 0;
+  background: linear-gradient(160deg, #e9c9a6, #b98256);
+}
+.lesson .four {
+  translate: 160% 0;
+  background: linear-gradient(160deg, #c9b6de, #8069a8);
+}
+.lesson b {
+  position: absolute;
+  inset: auto 0 0;
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.example {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  height: 82%;
+  aspect-ratio: 1.6;
+  translate: -50% 0;
+  container-type: size;
+}
+.example > div {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.75);
+}
+.example img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.example time {
+  position: absolute;
+  inset: 11% 0 auto;
+  font-size: 28cqh;
+  font-weight: 580;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+.example u {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  border: 5px solid #2f8bff;
+}
+.example svg {
+  position: absolute;
+  left: 60%;
+  top: 60%;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+.lesson .example {
+  animation: lesson-press 5.2s var(--out) infinite;
+}
+.lesson u {
+  animation: lesson-ring 5.2s var(--out) infinite;
+}
+.lesson time {
+  animation: lesson-clock 5.2s var(--out) infinite;
+}
+.lesson svg {
+  animation: lesson-pointer 5.2s var(--io) infinite;
+}
+@keyframes lesson-pointer {
+  0% {
+    opacity: 0;
+    transform: translate(210px, 110px);
+  }
+  10%,
+  30%,
+  33% {
+    opacity: 1;
+  }
+  30%,
+  33%,
+  39%,
+  72% {
+    transform: none;
+  }
+  35% {
+    transform: scale(0.84);
+  }
+  72% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: translate(40px, 60px);
+  }
+}
+@keyframes lesson-press {
+  0%,
+  33%,
+  42%,
+  100% {
+    transform: none;
+  }
+  35.5% {
+    transform: scale(0.975);
+  }
+}
+@keyframes lesson-ring {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  42%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lesson-clock {
+  0%,
+  38% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  50%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+.waiting {
+  padding: 60px 24px 14px;
+}
+.waiting h2 {
+  font-weight: 480;
+  max-width: 330px;
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.waiting em {
+  padding: 0 1px;
+  font-style: normal;
+  font-weight: 750;
+}
+.waiting .named {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.waiting p {
+  margin: 12px 0 8px;
+  font-size: 15px;
+}
+.in-the-list {
+  display: grid;
+  gap: 7px;
+  width: 168px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.in-the-list b {
+  text-align: left;
+  font-weight: 650;
+}
+.in-the-list img {
+  width: 168px;
+  height: 105px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.done {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+}

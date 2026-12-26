@@ -1,0 +1,73 @@
+.add {
+  position: absolute;
+  inset: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.add h1,
+.drop h1 {
+  font-size: clamp(56px, 6.5vw, 92px);
+  margin-top: 52px;
+}
+.add p,
+.drop p {
+  margin: 12px 0 24px;
+  font-size: 17px;
+}
+.screens {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 34px;
+}
+.screens i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.1);
+  transition:
+    transform 0.6s var(--out),
+    background-color 0.3s;
+}
+.screens i::after {
+  content: "";
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  bottom: -14px;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+}
+.drop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 84px;
+  background: rgba(10, 13, 18, 0.8);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
+.drop.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease;
+}
+.drop.on .screens i {
+  background: rgba(255, 255, 255, 0.34);
+  transform: translateY(-10px) scale(1.05);
+}

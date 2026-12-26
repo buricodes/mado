@@ -1,0 +1,8 @@
+.update,
+.updating {
+  padding: 0 15px;
+  white-space: nowrap;
+}
+.updating {
+  font-variant-numeric: tabular-nums;
+}

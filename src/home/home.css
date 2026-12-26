@@ -1,0 +1,118 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  isolation: isolate;
+  outline-offset: -4px;
+}
+.slice {
+  position: absolute;
+  left: 15%;
+  width: 70%;
+  top: 64px;
+  bottom: 218px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #14181f;
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+  will-change: transform;
+}
+.slice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 36%, rgba(6, 8, 12, 0.8) 88%);
+}
+.title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 232px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+.title h1 {
+  max-width: 66vw;
+  font-size: clamp(48px, 6vw, 84px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 0.06em 0.08em;
+}
+.title h1 span {
+  display: inline-block;
+  white-space: pre;
+  animation: letter 0.8s var(--out) both;
+}
+@keyframes letter {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(26px);
+  }
+}
+.title p {
+  margin: 4px 0 16px;
+  font-size: 15px;
+}
+.title .row {
+  pointer-events: auto;
+}
+.arrow {
+  position: absolute;
+  top: calc(50% - 103px);
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dark);
+}
+.arrow.left {
+  left: 24px;
+}
+.arrow.right {
+  right: 24px;
+}
+.shelf {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 84px;
+  height: 122px;
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+}
+.book {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 168px;
+  will-change: transform;
+}
+.cover {
+  height: 94px;
+  border-radius: 14px;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.book span {
+  display: block;
+  margin: 5px 12px 0;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 560;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,86 @@
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wall::after {
+  content: "";
+  flex: 1 1 200px;
+}
+.tile {
+  position: relative;
+  flex: var(--shape) 1 calc(var(--shape) * 170px);
+  max-width: calc(var(--shape) * 330px);
+  height: 211px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1b2028;
+}
+.page:not(.off) .tile {
+  animation: rise 0.5s calc(var(--n) * 32ms) var(--out) backwards;
+}
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--out);
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(6, 8, 12, 0.78) 78%);
+}
+.tile span {
+  position: absolute;
+  z-index: 1;
+  left: 20px;
+  right: 18px;
+  bottom: 16px;
+  text-align: left;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+.tile b,
+.tile i {
+  display: block;
+  font-style: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile b {
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.tile i {
+  font-size: 13px;
+}
+.empty {
+  padding: 120px 0;
+  text-align: center;
+  font-size: 22px;
+}
+.wall {
+  transition: opacity 0.25s ease;
+}
+.wall.looking {
+  opacity: 0.45;
+}
+.whole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.whole:active {
+  transform: none;
+}
+.empty .main {
+  margin: 18px auto 0;
+}
+@media (hover: hover) {
+  .tile:hover img {
+    transform: scale(1.06);
+  }
+}
