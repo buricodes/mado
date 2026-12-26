@@ -23,8 +23,8 @@ pub fn is_night_now() -> bool {
 
 pub fn keep_watch(app: AppHandle) {
     thread::spawn(move || {
-        for look in 0u32.. {
-            let is_slow_check = look % LOOKS_PER_SLOW_CHECK == 0;
+        for look in (0..LOOKS_PER_SLOW_CHECK).cycle() {
+            let is_slow_check = look == 0;
             if is_slow_check {
                 *app.state::<Mado>().power.lock().unwrap() = rest::read_power();
             }
