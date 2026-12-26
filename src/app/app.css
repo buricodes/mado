@@ -1,0 +1,178 @@
+.app {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  background: rgba(12, 15, 20, 0.4);
+}
+.app.linux,
+.app.windows {
+  background: rgba(16, 20, 26, 0.96);
+}
+.fill,
+.cover-all,
+.page,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+.cover-all {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.page {
+  transition:
+    opacity 0.34s ease,
+    filter 0.5s ease,
+    transform 0.75s var(--out),
+    visibility 0s;
+}
+.page.off {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateX(60px);
+  visibility: hidden;
+  transition:
+    opacity 0.24s ease,
+    filter 0.24s ease,
+    transform 0.5s var(--out),
+    visibility 0s 0.26s;
+}
+.page.back {
+  transform: scale(0.94);
+  filter: blur(10px);
+  opacity: 0.5;
+}
+.over-all {
+  animation: arrive 0.5s var(--out);
+  overflow: clip;
+  background: #0c0f14;
+}
+.over-all .foot {
+  animation: rise 0.5s 0.12s var(--out) both;
+}
+.shade {
+  background: linear-gradient(rgba(0, 0, 0, 0.42), transparent 22%, transparent 36%, rgba(6, 8, 12, 0.88) 86%);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+header {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 68px;
+  background: linear-gradient(rgba(8, 11, 16, 0.5), transparent);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+nav {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  display: flex;
+}
+nav .word {
+  position: relative;
+}
+nav .word::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transform: scaleX(0);
+  transition: transform 0.45s var(--out);
+}
+nav .word.on::after {
+  transform: none;
+}
+.leave {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.macos .leave {
+  left: 92px;
+}
+.tools {
+  position: absolute;
+  right: 18px;
+  top: 12px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pill {
+  height: 36px;
+  padding: 0 15px 0 11px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 620;
+  background: rgba(255, 255, 255, 0.2);
+}
+.scroll {
+  position: absolute;
+  inset: 0 0 84px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 82px 32px 24px;
+}
+.toast {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  bottom: 100px;
+  translate: -50% 0;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+  animation: rise 0.4s var(--out);
+}
+.toast button {
+  height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .pill:hover {
+    background: rgba(255, 255, 255, 0.32);
+  }
+}
+.app:has(.over-all) .toast {
+  top: 10px;
+  bottom: auto;
+}
+.app:has(.one-screen) header {
+  background: none;
+}
