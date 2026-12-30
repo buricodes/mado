@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { link } from '../mado/bridge';
 import { about, shownOn } from '../mado/library';
 import type { View, Wallpaper } from '../mado/types';
+import { Picture } from '../shared/Picture';
 import { tileStyle } from '../shared/shapes';
 import '../shared/wall.css';
 import './yours.css';
@@ -46,7 +47,7 @@ export function Yours({ view, open, add }: { view: View; open: (w: Wallpaper) =>
       <div className="wall">
         {list.map((w, n) => (
           <button key={w.id} className="tile" style={tileStyle(n)} onClick={() => open(w)}>
-            <img src={link(view, w.thumb)} alt="" loading="lazy" />
+            <Picture src={link(view, w.thumb)} />
             <span>
               <b>{w.name}</b>
               <i>{sub(w)}</i>

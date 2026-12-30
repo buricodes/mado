@@ -34,8 +34,8 @@ export function Explore({
   const [typed, setTyped] = useState('');
   const [topic, setTopic] = useState(0);
   const words = typed.trim() || TOPICS[kind][topic][1];
-  const { result, isLooking, tryAgain } = useSearch(words, kind, isActive, !!typed);
-  const isEmpty = result && !result.hasFailed && !result.list.length && !isLooking;
+  const { found, hasFailed, tryAgain } = useSearch(words, kind, isActive, !!typed);
+  const isEmpty = found && !hasFailed && !found.length;
   return (
     <div className="scroll">
       <div className="ask">
@@ -78,7 +78,7 @@ export function Explore({
         </div>
         <p>{SOURCES[kind]} Save one and it stays on your computer.</p>
       </div>
-      {result?.hasFailed && !isLooking && (
+      {hasFailed && (
         <div className="empty">
           <p>Mado could not reach the internet, or the library is busy.</p>
           <button className="main" onClick={tryAgain}>
@@ -87,10 +87,10 @@ export function Explore({
         </div>
       )}
       {isEmpty && <p className="empty">Nothing here yet. Try a simpler word, like lake.</p>}
-      <div className={`wall${isLooking ? ' looking' : ''}`} aria-busy={isLooking}>
-        {!result && EMPTY_TILES.map((n) => <div key={n} className="tile" style={tileStyle(n)} />)}
-        {result?.list.map((found, n) => (
-          <FoundTile key={found.id} view={view} found={found} place={n} saving={saving} open={open} save={save} />
+      <div className={`wall${found ? '' : ' looking'}`} aria-busy={!found}>
+        {!found && EMPTY_TILES.map((n) => <div key={n} className="tile" style={tileStyle(n)} />)}
+        {found?.map((one, n) => (
+          <FoundTile key={one.id} view={view} found={one} place={n} saving={saving} open={open} save={save} />
         ))}
       </div>
     </div>

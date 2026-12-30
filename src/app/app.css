@@ -22,26 +22,19 @@
   pointer-events: none;
 }
 .page {
+  will-change: opacity, transform;
   transition:
-    opacity 0.34s ease,
-    filter 0.5s ease,
-    transform 0.75s var(--out),
-    visibility 0s;
+    opacity 0.2s ease-out,
+    transform 0.35s var(--out);
 }
 .page.off {
   opacity: 0;
-  filter: blur(14px);
-  transform: translateX(60px);
-  visibility: hidden;
-  transition:
-    opacity 0.24s ease,
-    filter 0.24s ease,
-    transform 0.5s var(--out),
-    visibility 0s 0.26s;
+  transform: translateX(16px);
+  transition-duration: 0.12s;
+  pointer-events: none;
 }
 .page.back {
-  transform: scale(0.94);
-  filter: blur(10px);
+  transform: scale(0.96);
   opacity: 0.5;
 }
 .over-all {

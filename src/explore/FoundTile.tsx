@@ -1,5 +1,6 @@
 import type { Found, View } from '../mado/types';
 import { Icon } from '../shared/Icon';
+import { Picture } from '../shared/Picture';
 import { tileStyle } from '../shared/shapes';
 import { type Saving, savedText } from './saving';
 
@@ -22,14 +23,7 @@ export function FoundTile({
   return (
     <div className="tile" style={tileStyle(place)}>
       <button className="whole" aria-label={found.name} onClick={() => open(found)}>
-        <img
-          src={found.preview}
-          alt=""
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.hidden = true;
-          }}
-        />
+        <Picture src={found.preview} />
         <span>
           <b>{found.name}</b>
           <i>{found.credit}</i>

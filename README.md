@@ -8,7 +8,7 @@ Free, open source live wallpapers. Use your own videos and pictures, or find fre
 - Remembers what each display shows, and opens quietly when you log in.
 - Rests when a window covers the wallpaper or the battery is low.
 - Tells you when there is a new version and installs it in one click, on the Mac.
-- Your files stay on your computer. Only the words you search for are sent, to NASA, Wikimedia Commons or Openverse. Once a day Mado asks GitHub for the newest version, and you can turn that off in Settings.
+- Your files stay on your computer. Only the words you search for, and the ready made topics in Explore, are sent, to NASA, Wikimedia Commons or Openverse. Once a day Mado asks GitHub for the newest version, and you can turn that off in Settings.
 
 ## Install it on a Mac
 

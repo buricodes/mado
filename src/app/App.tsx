@@ -17,10 +17,12 @@ import { Welcome } from '../welcome/Welcome';
 import { Yours } from '../yours/Yours';
 import { CoverPage } from './CoverPage';
 import { Header } from './Header';
+import { Page } from './Page';
 import type { Tab } from './pages';
 import { ToastMessage } from './ToastMessage';
 import { type AppActions, useActions } from './useActions';
 import { useDrops } from './useDrops';
+import { useKeyboard } from './useKeyboard';
 import { useToast } from './useToast';
 
 const NAMES: Record<Tab, string> = {
@@ -35,6 +37,7 @@ const NAMES: Record<Tab, string> = {
 type SectionParts = { view: View; actions: AppActions; setUp: () => void; lookForUpdate: () => void };
 
 function Sections({ view, actions, setUp, lookForUpdate }: SectionParts) {
+  const usesKeyboard = useKeyboard();
   const { tab, cover } = actions;
   const { library, displays } = view;
   const current = find(library, actions.current) ?? shownOn(view, displays[0]?.id ?? '') ?? library.wallpapers[0];
@@ -66,14 +69,14 @@ function Sections({ view, actions, setUp, lookForUpdate }: SectionParts) {
     add: <Add bringIn={actions.bringIn} isBusy={actions.isBusy} />,
     welcome: <Welcome view={view} add={add} pick={actions.start} />,
   };
-  const looks = (name: Tab) => {
-    if (tab !== name) return 'page off';
-    return cover ? 'page back' : 'page';
+  const lookOf = (name: Tab) => {
+    if (tab !== name) return 'off';
+    return cover ? 'behind' : 'shown';
   };
   return (Object.keys(pages) as Tab[]).map((name) => (
-    <section key={name} className={looks(name)} aria-label={NAMES[name]} inert={!isActive(name)}>
+    <Page key={name} name={NAMES[name]} look={lookOf(name)} usesKeyboard={usesKeyboard}>
       {pages[name]}
-    </section>
+    </Page>
   ));
 }
 

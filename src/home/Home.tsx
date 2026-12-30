@@ -72,7 +72,12 @@ export function Home({
       >
         {within(2).map(({ w, at }) => (
           <div key={w.id} className="slice" data-big={at}>
-            <Moving view={view} wallpaper={w} isPlaying={isActive && w.id === current.id && near === target} />
+            <Moving
+              view={view}
+              wallpaper={w}
+              isReady={w.id === current.id && near === target}
+              isPlaying={isActive && w.id === current.id && near === target}
+            />
           </div>
         ))}
       </div>

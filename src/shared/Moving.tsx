@@ -4,9 +4,31 @@ import type { View, Wallpaper } from '../mado/types';
 import { Weather } from './Weather';
 import './moving.css';
 
-export function Moving({ view, wallpaper, isPlaying }: { view: View; wallpaper: Wallpaper; isPlaying: boolean }) {
-  const isVisible = useVisible() && isPlaying;
+const PAGE_SETTLES = 400;
+
+export function Moving({
+  view,
+  wallpaper,
+  isPlaying,
+  isReady = isPlaying,
+}: {
+  view: View;
+  wallpaper: Wallpaper;
+  isPlaying: boolean;
+  isReady?: boolean;
+}) {
+  const isWindowOpen = useVisible();
+  const isVisible = isWindowOpen && isPlaying;
+  const hasVideo = wallpaper.kind === 'video' && isWindowOpen && isReady;
   const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (!hasVideo) return;
+    const timer = setTimeout(() => {
+      if (isPlaying) video.current?.play().catch(console.error);
+      else video.current?.pause();
+    }, PAGE_SETTLES);
+    return () => clearTimeout(timer);
+  }, [hasVideo, isPlaying]);
   const { start, end } = wallpaper;
   const loop = () => {
     const v = video.current;
@@ -20,12 +42,11 @@ export function Moving({ view, wallpaper, isPlaying }: { view: View; wallpaper: 
         alt=""
         draggable={false}
       />
-      {wallpaper.kind === 'video' && isVisible && (
+      {hasVideo && (
         <video
           ref={video}
           className="cover-all"
           src={link(view, wallpaper.file)}
-          autoPlay
           loop
           muted
           playsInline
