@@ -1,0 +1,85 @@
+:root {
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --io: cubic-bezier(0.45, 0, 0.15, 1);
+  --dark: rgba(13, 17, 23, 0.5);
+  --white: #fff;
+  --ink: #101418;
+  font:
+    450 14px / 1.4 "Inter Variable",
+    -apple-system,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+h1,
+p {
+  margin: 0;
+}
+h1 {
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.5);
+}
+img {
+  display: block;
+}
+svg {
+  display: block;
+  flex: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+button {
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--out),
+    background-color 0.25s,
+    color 0.25s,
+    opacity 0.2s;
+}
+button:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after {
+    animation: none;
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+  }
+}

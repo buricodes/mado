@@ -1,5 +1,4 @@
 #!/bin/sh
-# Installs Mado, or updates it to the newest version. Your wallpapers and settings are kept.
 set -eu
 
 main() {

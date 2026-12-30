@@ -1,0 +1,22 @@
+.settings {
+  position: absolute;
+  inset: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  padding: 68px 12vw 0;
+  font-size: clamp(27px, 2.7vw, 38px);
+  line-height: 1.42;
+  font-weight: 520;
+  letter-spacing: -0.03em;
+}
+.settings small {
+  font-size: 15px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.settings .main {
+  align-self: flex-start;
+  letter-spacing: 0;
+}

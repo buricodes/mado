@@ -1,18 +1,20 @@
-//! Draws wallpapers behind the desktop icons. Each system has its own small player with the same functions.
-
-use crate::{library::Movement, rest::Rect};
+use crate::{
+    geometry::Rect,
+    library::{Movement, Place},
+};
 use serde::Serialize;
 use std::path::PathBuf;
 
 #[derive(Clone, PartialEq, Debug, Serialize)]
 pub struct Display {
-    /// Stays the same after restarting or plugging the display in again.
     pub id: String,
     pub name: String,
     pub w: f64,
     pub h: f64,
     #[serde(skip)]
     pub at: Rect,
+    #[serde(skip)]
+    pub scale: f64,
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -25,6 +27,7 @@ pub struct Clip {
     pub end: f64,
     pub movement: Movement,
     pub speed: f32,
+    pub place: Place,
 }
 
 #[cfg(target_os = "macos")]

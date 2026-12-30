@@ -1,0 +1,428 @@
+import AppKit
+import Foundation
+
+func buildSettingsViewModelsXPC() async -> AnyObject? {
+    let bundleID = Bundle.main.bundleIdentifier ?? "app.mado.live.wallpaper.extension"
+    let library = VideoLibrary.shared
+    let groupID = GroupID(id: "video-wallpapers")
+
+    library.scan()
+
+    let choices = library.choices
+
+    let addVideoMenu = ContextMenu(items: [])
+
+    var items = [SettingsItem]()
+    var thumbnailURLs = [URL]()
+    var itemsByID = [String: SettingsItem]()
+    var thumbnailsByID = [String: URL]()
+
+    for (entry, record) in choices {
+        guard let (item, thumbnail) = await makeVideoItem(
+            entry: entry, record: record, library: library, bundleID: bundleID, contextMenu: addVideoMenu,
+        ) else { continue }
+        thumbnailURLs.append(thumbnail)
+        items.append(item)
+        itemsByID[entry.id] = item
+        thumbnailsByID[entry.id] = thumbnail
+    }
+
+    if items.count >= 2 {
+        items.append(makeShuffleItem(
+            choice: shuffleChoiceID,
+            name: String(localized: "Shuffle All"),
+            description: String(localized: "Rotate through your video wallpapers"),
+            bundleID: bundleID,
+            thumbnailURLs: thumbnailURLs,
+            contextMenu: addVideoMenu,
+        ))
+    }
+
+    if items.isEmpty, let placeholder = makeAddVideoItem(bundleID: bundleID, contextMenu: addVideoMenu) {
+        items.append(placeholder)
+    }
+
+    let group = SettingsGroup(
+        id: groupID,
+        items: items,
+        localizedName: "Mado",
+        disposability: .none,
+        sortOrder: -100,
+        sortID: GroupSortID(id: "com.apple.wallpaper.aerials"),
+        allChoiceID: nil,
+        shouldHideItemLabels: false,
+        contextMenu: addVideoMenu,
+        thumbnail: nil,
+    )
+
+    let collectionGroups = makeCollectionGroups(
+        itemsByID: itemsByID, thumbnailsByID: thumbnailsByID, library: library, bundleID: bundleID, contextMenu: addVideoMenu,
+    )
+
+    let viewModel = SettingsViewModel(
+        groups: [group] + collectionGroups,
+        refreshPolicy: .default,
+        isModificationDisabled: false,
+    )
+
+    let viewModels = SettingsViewModels(
+        desktop: viewModel,
+        screenSaver: viewModel,
+    )
+
+    return remapToRealXPC(viewModels)
+}
+
+private func makeCollectionGroups(
+    itemsByID: [String: SettingsItem], thumbnailsByID: [String: URL], library: VideoLibrary,
+    bundleID: String, contextMenu: ContextMenu,
+) -> [SettingsGroup] {
+    let choiceIDs = Set(itemsByID.keys)
+    let pairs = (try? AppearancePair.read(in: library.videosDir)) ?? []
+    return VideoCollection.read(in: library.videosDir).enumerated().compactMap { index, collection in
+        let members = collection.choices(among: choiceIDs, pairs: pairs)
+        var items = members.enumerated().compactMap { position, id in
+            itemsByID[id].map { item in
+                var item = item
+                item.sortOrder = position
+                item.disposability = .none
+                return item
+            }
+        }
+        guard !items.isEmpty else { return nil }
+        if items.count >= 2 {
+            items.append(makeShuffleItem(
+                choice: shuffleChoiceID(forCollection: collection.id),
+                name: String(localized: "Shuffle \(collection.name)"),
+                description: String(localized: "Rotate through the videos in \(collection.name)"),
+                bundleID: bundleID,
+                thumbnailURLs: members.compactMap { thumbnailsByID[$0] },
+                contextMenu: contextMenu,
+            ))
+        }
+        return SettingsGroup(
+            id: GroupID(id: "collection-\(collection.id)"),
+            items: items,
+            localizedName: String(localized: "Mado — \(collection.name)"),
+            disposability: .none,
+            sortOrder: -99 + index,
+            sortID: GroupSortID(id: "com.apple.wallpaper.aerials"),
+            allChoiceID: nil,
+            shouldHideItemLabels: false,
+            contextMenu: contextMenu,
+            thumbnail: nil,
+        )
+    }
+}
+
+private func makeVideoItem(
+    entry: VideoEntry, record: AppearancePair?, library: VideoLibrary, bundleID: String, contextMenu: ContextMenu,
+) async -> (SettingsItem, URL)? {
+    let rendition = record.flatMap { $0.owner == entry.id ? PairRendition($0, library: library) : nil }
+    let pair = rendition?.pair
+    let name = record?.name ?? entry.name
+    let files = rendition.map { [$0.originals.original, $0.originals.alternate] } ?? [library.videoURL(for: entry)]
+    let choiceID = ChoiceID(
+        id: entry.id,
+        descriptor: ChoiceIDDescriptor(
+            provider: ChoiceProviderID(rawValue: bundleID),
+            identifier: entry.id,
+            files: files,
+            configuration: Data(entry.id.utf8),
+        ),
+    )
+
+    guard var thumbnailURL = await library.generateThumbnail(for: entry) else {
+        return nil
+    }
+    if let pair, let other = library.entry(for: pair.counterpart),
+       let otherURL = await library.generateThumbnail(for: other) {
+        thumbnailURL = pairThumbnail(pair, owner: thumbnailURL, counterpart: otherURL) ?? thumbnailURL
+    }
+
+    let choiceDescriptor = ChoiceDescriptor(
+        id: choiceID,
+        provider: ChoiceProviderID(rawValue: bundleID),
+        identifier: entry.id,
+        name: name,
+        localizedDescription: pair == nil ? String(localized: "Animated video wallpaper") : "",
+        thumbnail: .image(url: thumbnailURL),
+        isDownloaded: true,
+        options: pair == nil ? [] : [appearancePicker(name: name)],
+    )
+
+    let item = SettingsItem(
+        id: choiceID,
+        localizedName: name,
+        thumbnail: .image(url: thumbnailURL),
+        choice: choiceDescriptor,
+        contentBadge: pair == nil ? .video : .dynamic,
+        showInTopLevel: true,
+        sortOrder: 0,
+        disposability: .none,
+        contextMenu: contextMenu,
+    )
+    return (item, thumbnailURL)
+}
+
+private func appearancePicker(name: String) -> WallpaperOption {
+    .picker(MenuPickerOption(
+        id: PairAppearanceMode.optionID,
+        localizedLabel: name,
+        defaultValueID: PairAppearanceMode.automatic.rawValue,
+        items: PairAppearanceMode.allCases.map { mode in
+            let title = switch mode {
+            case .automatic: String(localized: "Automatic")
+            case .light: String(localized: "Light")
+            case .dark: String(localized: "Dark")
+            }
+            return .item(MenuPickerItem(id: mode.rawValue, localizedName: title, isDownloaded: true))
+        },
+    ))
+}
+
+private func pairThumbnail(_ pair: AppearancePair, owner: URL, counterpart: URL) -> URL? {
+    let light = pair.swapped ? counterpart : owner
+    let dark = pair.swapped ? owner : counterpart
+    guard let a = FileIdentity(of: light), let b = FileIdentity(of: dark) else { return nil }
+    let url = URL.cachesDirectory.appendingPathComponent(
+        "pair-\(pair.light)-\(a.inode)-\(a.modified.timeIntervalSinceReferenceDate)-\(pair.dark)-\(b.inode)-\(b.modified.timeIntervalSinceReferenceDate).jpg",
+    )
+    if FileManager.default.fileExists(atPath: url.path) {
+        return url
+    }
+    guard let lightSource = CGImageSourceCreateWithURL(light as CFURL, nil),
+          let darkSource = CGImageSourceCreateWithURL(dark as CFURL, nil),
+          let left = CGImageSourceCreateImageAtIndex(lightSource, 0, nil),
+          let right = CGImageSourceCreateImageAtIndex(darkSource, 0, nil),
+          let context = CGContext(
+              data: nil,
+              width: left.width,
+              height: left.height,
+              bitsPerComponent: 8,
+              bytesPerRow: 0,
+              space: CGColorSpace(name: CGColorSpace.sRGB)!,
+              bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue,
+          )
+    else { return nil }
+    let frame = CGRect(x: 0, y: 0, width: left.width, height: left.height)
+    context.draw(left, in: frame)
+    context.clip(to: CGRect(x: frame.midX, y: 0, width: frame.width - frame.midX, height: frame.height))
+    context.draw(right, in: frame)
+    guard let image = context.makeImage(),
+          let jpeg = NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.85]) else { return nil }
+    do {
+        try jpeg.write(to: url, options: .atomic)
+        return url
+    } catch {
+        extensionLog("[Settings] Pair thumbnail write failed: \(error)")
+        return nil
+    }
+}
+
+enum ShuffleFrequencyID: String, CaseIterable {
+    case onWakeup
+    case onLogin
+    case fiveMinutes
+    case fifteenMinutes
+    case thirtyMinutes
+    case oneHour
+    case oneDay
+
+    var localizedName: String {
+        switch self {
+        case .onWakeup: String(localized: "On Wake")
+        case .onLogin: String(localized: "On Login")
+        case .fiveMinutes: String(localized: "Every 5 Minutes")
+        case .fifteenMinutes: String(localized: "Every 15 Minutes")
+        case .thirtyMinutes: String(localized: "Every 30 Minutes")
+        case .oneHour: String(localized: "Every Hour")
+        case .oneDay: String(localized: "Every Day")
+        }
+    }
+
+    var interval: TimeInterval? {
+        switch self {
+        case .onWakeup, .onLogin: nil
+        case .fiveMinutes: 5 * 60
+        case .fifteenMinutes: 15 * 60
+        case .thirtyMinutes: 30 * 60
+        case .oneHour: 60 * 60
+        case .oneDay: 24 * 60 * 60
+        }
+    }
+}
+
+private func makeShuffleItem(
+    choice: String, name: String, description: String, bundleID: String, thumbnailURLs: [URL], contextMenu: ContextMenu,
+) -> SettingsItem {
+    let choiceID = ChoiceID(
+        id: choice,
+        descriptor: ChoiceIDDescriptor(
+            provider: ChoiceProviderID(rawValue: bundleID),
+            identifier: choice,
+            files: [],
+            configuration: Data(choice.utf8),
+        ),
+    )
+    let frequencyPicker = MenuPickerOption(
+        id: "shuffleFrequency",
+        localizedLabel: String(localized: "Change Video"),
+        defaultValueID: ShuffleFrequencyID.onWakeup.rawValue,
+        accessibilityIdentifier: nil,
+        localizedInformativeText: nil,
+        items: ShuffleFrequencyID.allCases.map { frequency in
+            .item(MenuPickerItem(
+                id: frequency.rawValue,
+                localizedName: frequency.localizedName,
+                accessibilityIdentifier: nil,
+                localizedInformativeText: nil,
+                isDownloaded: true,
+            ))
+        },
+    )
+    return SettingsItem(
+        id: choiceID,
+        localizedName: name,
+        thumbnail: .shuffleImages(urls: thumbnailURLs),
+        choice: ChoiceDescriptor(
+            id: choiceID,
+            provider: ChoiceProviderID(rawValue: bundleID),
+            identifier: choice,
+            name: name,
+            localizedDescription: description,
+            thumbnail: .shuffleImages(urls: thumbnailURLs),
+            isDownloaded: true,
+            options: [.picker(frequencyPicker)],
+        ),
+        contentBadge: .video,
+        showInTopLevel: true,
+        sortOrder: 1_000,
+        disposability: .none,
+        contextMenu: contextMenu,
+    )
+}
+
+let addVideoPlaceholderChoiceID = "add-video-placeholder"
+
+private func makeAddVideoItem(bundleID: String, contextMenu: ContextMenu) -> SettingsItem? {
+    guard let thumbnailURL = placeholderThumbnailURL() else { return nil }
+    let id = addVideoPlaceholderChoiceID
+    let choiceID = ChoiceID(
+        id: id,
+        descriptor: ChoiceIDDescriptor(
+            provider: ChoiceProviderID(rawValue: bundleID),
+            identifier: id,
+            files: [],
+            configuration: Data(id.utf8),
+        ),
+    )
+    return SettingsItem(
+        id: choiceID,
+        localizedName: String(localized: "Add Video…"),
+        thumbnail: .image(url: thumbnailURL),
+        choice: ChoiceDescriptor(
+            id: choiceID,
+            provider: ChoiceProviderID(rawValue: bundleID),
+            identifier: id,
+            name: String(localized: "Add Video…"),
+            localizedDescription: String(localized: "Right-click to add a video"),
+            thumbnail: .image(url: thumbnailURL),
+            isDownloaded: true,
+            options: [],
+        ),
+        contentBadge: .none,
+        showInTopLevel: true,
+        sortOrder: 0,
+        disposability: .none,
+        contextMenu: contextMenu,
+    )
+}
+
+private func placeholderThumbnailURL() -> URL? {
+    let url = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Documents/add-video-tile.png")
+    if FileManager.default.fileExists(atPath: url.path) {
+        return url
+    }
+
+    let size = NSSize(width: 480, height: 270)
+    let image = NSImage(size: size, flipped: false) { rect in
+        let gradient = NSGradient(colors: [
+            NSColor(red: 0.2, green: 0.0, blue: 0.5, alpha: 1.0),
+            NSColor(red: 0.0, green: 0.3, blue: 0.7, alpha: 1.0),
+            NSColor(red: 0.0, green: 0.6, blue: 0.4, alpha: 1.0),
+        ])
+        gradient?.draw(in: rect, angle: 45)
+
+        let symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 72, weight: .regular)
+            .applying(.init(paletteColors: [.white]))
+        if let plus = NSImage(systemSymbolName: "plus.circle.fill", accessibilityDescription: "Add")?
+            .withSymbolConfiguration(symbolConfiguration) {
+            let plusSize = NSSize(width: 80, height: 80)
+            let origin = NSPoint(x: rect.midX - plusSize.width / 2, y: rect.midY - plusSize.height / 2)
+            plus.draw(in: NSRect(origin: origin, size: plusSize))
+        }
+        return true
+    }
+
+    guard let tiff = image.tiffRepresentation,
+          let rep = NSBitmapImageRep(data: tiff),
+          let png = rep.representation(using: .png, properties: [:])
+    else { return nil }
+    do {
+        try png.write(to: url)
+        return url
+    } catch {
+        extensionLog("  [Settings] Placeholder thumbnail write failed: \(error)")
+        return nil
+    }
+}
+
+func makeEmptyGroupsResponse() -> AnyObject? {
+    let emptyViewModels = SettingsViewModels(
+        desktop: SettingsViewModel(
+            groups: [],
+            refreshPolicy: .default,
+            isModificationDisabled: false,
+        ),
+        screenSaver: nil,
+    )
+    return remapToRealXPC(emptyViewModels)
+}
+
+private func remapToRealXPC(_ viewModels: SettingsViewModels) -> AnyObject? {
+    let shimXPC = ShimViewModelsXPC(value: viewModels)
+
+    let data: Data
+    do {
+        data = try NSKeyedArchiver.archivedData(withRootObject: shimXPC, requiringSecureCoding: false)
+    } catch {
+        extensionLog("  [Remap] Archive failed: \(error)")
+        return nil
+    }
+
+    guard let realClass = objc_getClass("WallpaperSettingsViewModelsXPC") as? AnyClass else {
+        extensionLog("  [Remap] WallpaperSettingsViewModelsXPC class not found")
+        return nil
+    }
+
+    guard let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data) else {
+        extensionLog("  [Remap] Failed to create unarchiver")
+        return nil
+    }
+    unarchiver.requiresSecureCoding = false
+    unarchiver.decodingFailurePolicy = .setErrorAndReturn
+    unarchiver.setClass(realClass, forClassName: "ShimViewModelsXPC")
+
+    let result = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey)
+    if let error = unarchiver.error {
+        extensionLog("  [Remap] Unarchive error: \(error)")
+    }
+    unarchiver.finishDecoding()
+
+    if result == nil {
+        extensionLog("  [Remap] Decoded result is nil")
+    }
+    return result as AnyObject?
+}
